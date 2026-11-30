@@ -65,15 +65,28 @@ const NovaVeiaAstral = () => {
     ? {
         ...VEIA_ASTRAL_INITIAL_VALUES,
         ...veiaAstralParaEditarSemLegado,
+        posicao: {
+          ...VEIA_ASTRAL_INITIAL_VALUES.posicao,
+          ...(veiaAstralParaEditarSemLegado.posicao ?? {}),
+        },
         requisitos: getRequisitosIds(veiaAstralParaEditar),
       }
     : VEIA_ASTRAL_INITIAL_VALUES;
 
   const handleSubmit = async (values, { setSubmitting }) => {
+    const valuesWithPosition = {
+      ...values,
+      posicao: {
+        x: Number(values.posicao?.x ?? 0),
+        y: Number(values.posicao?.y ?? 0),
+        z: Number(values.posicao?.z ?? 0),
+      },
+    };
+
     if (isEditing) {
-      await updateVeiaAstral(veiaAstralParaEditar.id, values);
+      await updateVeiaAstral(veiaAstralParaEditar.id, valuesWithPosition);
     } else {
-      await addVeiaAstral(values);
+      await addVeiaAstral(valuesWithPosition);
     }
     setSubmitting(false);
     navigate(ROUTE_PATHS.VEIAS_ASTRAIS);
@@ -298,6 +311,75 @@ const NovaVeiaAstral = () => {
                     src={values.linkImagem}
                     alt="Preview da veia astral"
                   />
+                </Box>
+              </Paper>
+
+              {/* Seção: Posicionamento da Veia Astral */}
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 3,
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-primary)',
+                  borderRadius: 2,
+                }}
+              >
+                <SectionTitle>Posicionamento da Veia Astral</SectionTitle>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(3, minmax(0, 1fr))',
+                    },
+                    gap: 2,
+                    mt: 1.5,
+                  }}
+                >
+                  <FastField name="posicao.x">
+                    {({ field }) => (
+                      <TextField
+                        {...field}
+                        label="Coordenada X"
+                        type="number"
+                        fullWidth
+                        inputProps={{ step: 'any' }}
+                        error={touched.posicao?.x && Boolean(errors.posicao?.x)}
+                        helperText={touched.posicao?.x && errors.posicao?.x}
+                        sx={slotInputSx}
+                      />
+                    )}
+                  </FastField>
+
+                  <FastField name="posicao.y">
+                    {({ field }) => (
+                      <TextField
+                        {...field}
+                        label="Coordenada Y"
+                        type="number"
+                        fullWidth
+                        inputProps={{ step: 'any' }}
+                        error={touched.posicao?.y && Boolean(errors.posicao?.y)}
+                        helperText={touched.posicao?.y && errors.posicao?.y}
+                        sx={slotInputSx}
+                      />
+                    )}
+                  </FastField>
+
+                  <FastField name="posicao.z">
+                    {({ field }) => (
+                      <TextField
+                        {...field}
+                        label="Coordenada Z"
+                        type="number"
+                        fullWidth
+                        inputProps={{ step: 'any' }}
+                        error={touched.posicao?.z && Boolean(errors.posicao?.z)}
+                        helperText={touched.posicao?.z && errors.posicao?.z}
+                        sx={slotInputSx}
+                      />
+                    )}
+                  </FastField>
                 </Box>
               </Paper>
 

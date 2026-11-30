@@ -107,4 +107,105 @@ describe('NovaVeiaAstral (piloto da fase 2 do item 2 — useEntityFormGuard/Form
     await user.click(screen.getByRole('button', { name: '← Voltar' }));
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
   });
+
+  it('inclui as coordenadas no novo registro de Veia Astral', async () => {
+    addVeiaAstral.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderNova(undefined);
+
+    await waitFor(() =>
+      expect(screen.getByText('Nova Veia Astral')).toBeInTheDocument(),
+    );
+
+    await user.type(screen.getByLabelText('Nome'), 'Veia Coordenada');
+    await user.clear(screen.getByLabelText('Coordenada X'));
+    await user.type(screen.getByLabelText('Coordenada X'), '1');
+    await user.clear(screen.getByLabelText('Coordenada Y'));
+    await user.type(screen.getByLabelText('Coordenada Y'), '2');
+    await user.clear(screen.getByLabelText('Coordenada Z'));
+    await user.type(screen.getByLabelText('Coordenada Z'), '3');
+
+    await user.click(
+      screen.getByRole('button', { name: 'Salvar Veia Astral' }),
+    );
+
+    await waitFor(() => expect(addVeiaAstral).toHaveBeenCalledTimes(1));
+    expect(addVeiaAstral).toHaveBeenCalledWith(
+      expect.objectContaining({
+        nome: 'Veia Coordenada',
+        posicao: { x: 1, y: 2, z: 3 },
+      }),
+    );
+  });
+
+  it('carrega coordenadas existentes e preserva os demais dados ao editar', async () => {
+    updateVeiaAstral.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderNova({
+      veiaAstral: {
+        id: 'v1',
+        nome: 'Veia Posicionada',
+        universo: 'u1',
+        descricao: 'Descrição preservada',
+        posicao: { x: 4, y: 5, z: 6 },
+      },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText('Editar Veia Astral')).toBeInTheDocument(),
+    );
+
+    expect(screen.getByDisplayValue('4')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('5')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('6')).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText('Coordenada X'));
+    await user.type(screen.getByLabelText('Coordenada X'), '7');
+    await user.click(screen.getByRole('button', { name: 'Salvar Alterações' }));
+
+    await waitFor(() =>
+      expect(updateVeiaAstral).toHaveBeenCalledWith(
+        'v1',
+        expect.objectContaining({
+          nome: 'Veia Posicionada',
+          descricao: 'Descrição preservada',
+          posicao: { x: 7, y: 5, z: 6 },
+        }),
+      ),
+    );
+  });
+
+  it('usa coordenadas iniciais ao editar uma veia antiga sem posicao', async () => {
+    updateVeiaAstral.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    renderNova({
+      veiaAstral: {
+        id: 'v-old',
+        nome: 'Veia Antiga Sem Coordenadas',
+        universo: 'u1',
+        custo: '2 PC',
+      },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText('Editar Veia Astral')).toBeInTheDocument(),
+    );
+
+    expect(screen.getByLabelText('Coordenada X')).toHaveValue(0);
+    expect(screen.getByLabelText('Coordenada Y')).toHaveValue(0);
+    expect(screen.getByLabelText('Coordenada Z')).toHaveValue(0);
+
+    await user.click(screen.getByRole('button', { name: 'Salvar Alterações' }));
+
+    await waitFor(() =>
+      expect(updateVeiaAstral).toHaveBeenCalledWith(
+        'v-old',
+        expect.objectContaining({
+          nome: 'Veia Antiga Sem Coordenadas',
+          custo: '2 PC',
+          posicao: { x: 0, y: 0, z: 0 },
+        }),
+      ),
+    );
+  });
 });
